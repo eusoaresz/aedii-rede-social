@@ -1,25 +1,28 @@
 # padrão aedlib 2.6
 
 class GrafoSOcial:
-    """[SOCIAL-26] Representa a ligação com listas de ajacência, com contadores de seguidores e seguidos por id."""
+    """[SOCIAL-26] Representa a rede com listas de seguidos e seguidores por ID."""
 
-    def __init__(self, seguidores):
-        """[SOCIAL-26] Prepara as listas para todos os IDs cadastrados."""
+    def __init__(self, ids_usuarios):
+        """[SOCIAL-26] Inicializa as listas de adjacência por ID de usuário."""
         self._ids_usuarios = ids_usuarios
         quantidade_indices = max(ids_usuarios, default=0) + 1
-        self._seguidores = [[] for _ in range(quantidade_indices)]
+        self._seguidos = [[] for _ in range(quantidade_indices)]
         self._seguidores = [[] for _ in range(quantidade_indices)]
 
     def social_adicionar_conexao(self, seguidor, seguido):
-        """[SOCIAL-26] Faz o registro de quem segue quem nas listas de adjacencia."""
+        """[SOCIAL-26] Registra que o usuário seguidor segue o usuário seguido."""
         self._seguidos[seguidor].append(seguido)
         self._seguidores[seguido].append(seguidor)
 
     def social_comunidades(self):
-        """[SOCIAL-26] Retorna os tamanhos das comunidades (componentes conexas) em ordem decrescente."""
+        """[SOCIAL-26] Retorna os tamanhos dos componentes e o total de isolados.
+        Os tamanhos dos componentes vêm em ordem decrescente.
+        """
         visitados = [False] * len(self._seguidos)
         frequencias = [0] * (len(self._ids_usuarios) + 1)
 
+        # Começar pelos IDs cadastrados inclui usuários sem conexões.
         for id_usuarios in self._ids_usuarios:
             if visitados[id_usuarios]:
                 continue
@@ -32,15 +35,18 @@ class GrafoSOcial:
                 atual = pilha.pop()
                 tamanho += 1
 
+                # Para achar componentes, percorremos as conexões nos dois sentidos.
                 for vizinhos in (self._seguidos[atual], self._seguidores[atual]):
                     for vizinho in vizinhos:
                         if not visitados[vizinho]:
+                            # Marcar ao empilhar evita repetir o vizinho por outro caminho.
                             visitados[vizinho] = True
                             pilha.append(vizinho)
 
             frequencias[tamanho] += 1
 
         tamanhos = []
+        # Ler as frequências do maior tamanho para o menor produz a ordem pedida.
         for tamanho in range(len(self._ids_usuarios), 0, -1):
             for _ in range(frequencias[tamanho]):
                 tamanhos.append(tamanho)

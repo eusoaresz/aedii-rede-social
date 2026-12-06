@@ -5,11 +5,13 @@ class TabelaDispersaSocial:
 
     def __init__(self, capacidade=4099):
         """[SOCIAL-26] Cria uma lista independente para cada compartimento"""
+        if capacidade < 1:
+            raise ValueError("A capacidade deve ser positiva.")
         self.compartimentos = [[] for _ in range(capacidade)]
 
     def social_indice(self, chave):
-        """[SOCIAL-26] calcula o índice do compartimento a partir da chave"""
-        indice = 0 
+        """[SOCIAL-26] Calcula o índice do compartimento a partir da chave."""
+        indice = 0
         capacidade = len(self.compartimentos)
 
         for caractere in chave:

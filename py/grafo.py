@@ -1,6 +1,6 @@
 # padrão aedlib 2.6
 
-class GrafoSOcial:
+class GrafoSocial:
     """[SOCIAL-26] Representa a rede com listas de seguidos e seguidores por ID."""
 
     def __init__(self, ids_usuarios):
@@ -51,5 +51,5 @@ class GrafoSOcial:
             for _ in range(frequencias[tamanho]):
                 tamanhos.append(tamanho)
 
-        isolados = frequencias[1]
+        isolados = frequencias[1] if self._ids_usuarios else 0
         return tamanhos, isolados

@@ -20,7 +20,7 @@ def social_main():
     print(f"Posts carregados:     {len(posts)}")
 
     rede = RedeSocial(usuarios, seguidores, posts)
-    print("Comandos disponíveis: BUSCAR @usuario, SAIR")
+    print("Comandos disponíveis: BUSCAR @usuario, COMUNIDADES, SAIR")
 
     while True:
         try:
@@ -33,13 +33,25 @@ def social_main():
         comando = partes[0].upper()
         if comando == "SAIR" and len(partes) == 1:
             break
+
+        if comando == "COMUNIDADES":
+            if len(partes) != 1:
+                print("Use COMUNIDADES sem argumentos.")
+                continue
+
+            tamanhos, isolados = rede.social_comunidades()
+            print(f"Comunidades: {len(tamanhos)}")
+            print("Tamanhos:", ", ".join(str(tamanho) for tamanho in tamanhos))
+            print(f"Usuários isolados: {isolados}")
+            continue
+
         if (
             comando != "BUSCAR"
             or len(partes) != 2
             or not partes[1].startswith("@")
             or len(partes[1]) == 1
         ):
-            print("Use BUSCAR @usuario ou SAIR.")
+            print("Use BUSCAR @usuario, COMUNIDADES ou SAIR.")
             continue
 
         perfil = rede.social_buscar_usuario(partes[1])

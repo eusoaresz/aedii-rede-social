@@ -1,7 +1,7 @@
 # padrão aedlib 2.6
 
 from tabela_hash import TabelaDispersaSocial
-
+from grafo import GrafoSocial
 
 class RedeSocial:
     """[SOCIAL-26] Indexa usuários e mantém seus totais por ID."""
@@ -9,7 +9,9 @@ class RedeSocial:
     def __init__(self, usuarios, seguidores, posts):
         """[SOCIAL-26] Monta o índice e os contadores com as linhas dos CSVs."""
         self._usuarios = TabelaDispersaSocial()
-        maior_id = max((int(registro[0]) for registro in usuarios), default=0)
+        ids_usuarios = [int(registro[0]) for registro in usuarios]
+        maior_id = max(ids_usuarios, default=0)
+        self._grafo = GrafoSocial(ids_usuarios)
         self._total_seguidos = [0] * (maior_id + 1)
         self._total_seguidores = [0] * (maior_id + 1)
         self._total_posts = [0] * (maior_id + 1)
@@ -20,8 +22,12 @@ class RedeSocial:
             )
 
         for seguidor, seguido in seguidores:
-            self._total_seguidos[int(seguidor)] += 1
-            self._total_seguidores[int(seguido)] += 1
+            id_seguidor = int(seguidor)
+            id_seguido = int(seguido)
+
+            self._total_seguidos[id_seguidor] += 1
+            self._total_seguidores[id_seguido] += 1
+            self._grafo.social_adicionar_conexao(id_seguidor, id_seguido)
 
         for _, autor, _, _, _ in posts:
             self._total_posts[int(autor)] += 1
@@ -40,3 +46,7 @@ class RedeSocial:
             self._total_seguidores[id_usuario],
             self._total_posts[id_usuario],
         )
+
+    def social_comunidades(self):
+        """[SOCIAL-26] Retorna os tamanhos decrescentes e o total de isolados."""
+        return self._grafo.social_comunidades()

@@ -2,6 +2,8 @@
 
 ## Testes de `BUSCAR` e `COMUNIDADES`
 
+**Roger Soares**
+
 ### Terminal com os dados do projeto até aqui
 
 #### 06/12/2026

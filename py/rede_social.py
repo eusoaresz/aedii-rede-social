@@ -2,6 +2,7 @@
 
 from tabela_hash import TabelaDispersaSocial
 from grafo import GrafoSocial
+from heap import MonteSocial
 
 class RedeSocial:
     """[SOCIAL-26] Indexa usuários e mantém seus totais por ID."""
@@ -12,13 +13,17 @@ class RedeSocial:
         ids_usuarios = [int(registro[0]) for registro in usuarios]
         maior_id = max(ids_usuarios, default=0)
         self._grafo = GrafoSocial(ids_usuarios)
+        self._usuarios_por_id = [""] * (maior_id + 1)
+        self._ids_usuarios = ids_usuarios
         self._total_seguidos = [0] * (maior_id + 1)
         self._total_seguidores = [0] * (maior_id + 1)
         self._total_posts = [0] * (maior_id + 1)
 
         for id_usuario, usuario, nome, data_cadastro in usuarios:
+            id_usuario = int(id_usuario)
+            self._usuarios_por_id[id_usuario] = usuario
             self._usuarios.social_inserir(
-                usuario, (int(id_usuario), nome, data_cadastro)
+                usuario, (id_usuario, nome, data_cadastro)
             )
 
         for seguidor, seguido in seguidores:
@@ -50,3 +55,15 @@ class RedeSocial:
     def social_comunidades(self):
         """[SOCIAL-26] Retorna os tamanhos decrescentes e o total de isolados."""
         return self._grafo.social_comunidades()
+
+    def social_top_seguidos(self, k):
+        """[SOCIAL-26] Retorna até k pares de @usuario e total de seguidores."""
+        heap = MonteSocial(
+            (self._total_seguidores[id_usuario], -id_usuario)
+            for id_usuario in self._ids_usuarios
+        )
+        resultado = []
+        for _ in range(min(k, len(self._ids_usuarios))):
+            total, id_negativo = heap.social_extrair_maximo()
+            resultado.append((self._usuarios_por_id[-id_negativo], total))
+        return resultado

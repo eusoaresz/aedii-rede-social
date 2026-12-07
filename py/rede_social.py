@@ -19,6 +19,7 @@ class RedeSocial:
         self._total_seguidores = [0] * (maior_id + 1)
         self._total_posts = [0] * (maior_id + 1)
         self._posts = []
+        curtidas_por_usuario = [0] * (maior_id + 1)
 
         for id_usuario, usuario, nome, data_cadastro in usuarios:
             id_usuario = int(id_usuario)
@@ -37,8 +38,19 @@ class RedeSocial:
 
         for id_post, autor, data, curtidas, texto in posts:
             id_autor = int(autor)
+            total_curtidas = int(curtidas)
             self._total_posts[id_autor] += 1
-            self._posts.append((int(id_post), id_autor, data, int(curtidas), texto))
+            curtidas_por_usuario[id_autor] += total_curtidas
+            self._posts.append((int(id_post), id_autor, data, total_curtidas, texto))
+
+        self._ranking = [
+            (
+                2 * self._total_seguidores[id_usuario]
+                + curtidas_por_usuario[id_usuario],
+                self._usuarios_por_id[id_usuario],
+            )
+            for id_usuario in self._ids_usuarios
+        ]
 
     def social_buscar_usuario(self, usuario):
         """[SOCIAL-26] Retorna nome, cadastro e totais do perfil, ou None."""
@@ -104,3 +116,7 @@ class RedeSocial:
             pontuacao, id_negativo = heap.social_extrair_maximo()
             resultado.append((self._usuarios_por_id[-id_negativo], pontuacao))
         return resultado
+
+    def social_ranking(self):
+        """[SOCIAL-26] Retorna os pares de engajamento e usuário."""
+        return self._ranking.copy()

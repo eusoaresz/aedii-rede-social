@@ -6,6 +6,7 @@ Carrega os dados e recebe os comandos do terminal.
 """
 import aedlib  # biblioteca base do projeto (obrigatória - não remova)
 from rede_social import RedeSocial
+from ordenacao import OrdenadorSocial
 
 
 def social_main():
@@ -21,7 +22,10 @@ def social_main():
     print(f"Usuários:             {len(usuarios)}")
 
     rede = RedeSocial(usuarios, seguidores, posts)
-    comandos = "BUSCAR @usuario, COMUNIDADES, TOP_SEGUIDOS k, TOP_CURTIDOS k, SEGUIR @usuario k, SAIR"
+    comandos = (
+        "BUSCAR @usuario, COMUNIDADES, TOP_SEGUIDOS k, TOP_CURTIDOS k, "
+        "SUGERIR @usuario k, RANKING, SAIR"
+    )
     print(f"Comandos disponíveis: {comandos}")
 
     while True:
@@ -100,6 +104,16 @@ def social_main():
             else:
                 for posicao, (usuario, pontuacao) in enumerate(sugestoes, 1):
                     print(f"{posicao}. {usuario} — {pontuacao} em comum")
+            continue
+
+        if comando == "RANKING":
+            if len(partes) != 1:
+                print("Use RANKING sem argumentos.")
+                continue
+
+            ranking = OrdenadorSocial().social_merge_sort(rede.social_ranking())
+            for posicao, (engajamento, usuario) in enumerate(ranking[:20], 1):
+                print(f"{posicao}. {usuario} — {engajamento} de engajamento")
             continue
 
         if (

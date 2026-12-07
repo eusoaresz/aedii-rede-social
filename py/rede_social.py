@@ -3,6 +3,7 @@
 from tabela_hash import TabelaDispersaSocial
 from grafo import GrafoSocial
 from heap import MonteSocial
+from avl import ArvoreAVLSocial
 
 class RedeSocial:
     """[SOCIAL-26] Indexa usuários e mantém seus totais por ID."""
@@ -19,6 +20,7 @@ class RedeSocial:
         self._total_seguidores = [0] * (maior_id + 1)
         self._total_posts = [0] * (maior_id + 1)
         self._posts = []
+        self._posts_por_data = ArvoreAVLSocial()
         curtidas_por_usuario = [0] * (maior_id + 1)
 
         for id_usuario, usuario, nome, data_cadastro in usuarios:
@@ -41,7 +43,9 @@ class RedeSocial:
             total_curtidas = int(curtidas)
             self._total_posts[id_autor] += 1
             curtidas_por_usuario[id_autor] += total_curtidas
-            self._posts.append((int(id_post), id_autor, data, total_curtidas, texto))
+            post = (int(id_post), id_autor, data, total_curtidas, texto)
+            self._posts.append(post)
+            self._posts_por_data.social_inserir(data, post)
 
         self._ranking = [
             (
@@ -120,3 +124,11 @@ class RedeSocial:
     def social_ranking(self):
         """[SOCIAL-26] Retorna os pares de engajamento e usuário."""
         return self._ranking.copy()
+
+    def social_posts_entre(self, inicio, fim):
+        """[SOCIAL-26] Retorna autor, data, curtidas e texto no intervalo inclusivo."""
+        return [
+            (self._usuarios_por_id[id_autor], data, curtidas, texto)
+            for _, id_autor, data, curtidas, texto
+            in self._posts_por_data.social_buscar_intervalo(inicio, fim)
+        ]

@@ -4,6 +4,8 @@ Ponto de partida em Python. Leia o README.md na raiz do repositório.
 
 Carrega os dados e recebe os comandos do terminal.
 """
+from datetime import date
+
 import aedlib  # biblioteca base do projeto (obrigatória - não remova)
 from rede_social import RedeSocial
 from ordenacao import OrdenadorSocial
@@ -24,7 +26,7 @@ def social_main():
     rede = RedeSocial(usuarios, seguidores, posts)
     comandos = (
         "BUSCAR @usuario, COMUNIDADES, TOP_SEGUIDOS k, TOP_CURTIDOS k, "
-        "SUGERIR @usuario k, RANKING, SAIR"
+        "SUGERIR @usuario k, RANKING, POSTS_ENTRE data1 data2, SAIR"
     )
     print(f"Comandos disponíveis: {comandos}")
 
@@ -114,6 +116,33 @@ def social_main():
             ranking = OrdenadorSocial().social_merge_sort(rede.social_ranking())
             for posicao, (engajamento, usuario) in enumerate(ranking[:20], 1):
                 print(f"{posicao}. {usuario} — {engajamento} de engajamento")
+            continue
+
+        if comando == "POSTS_ENTRE":
+            if len(partes) != 3:
+                print("Use POSTS_ENTRE AAAA-MM-DD AAAA-MM-DD.")
+                continue
+
+            inicio, fim = partes[1:]
+            try:
+                datas_validas = (
+                    date.fromisoformat(inicio).isoformat() == inicio
+                    and date.fromisoformat(fim).isoformat() == fim
+                )
+            except ValueError:
+                datas_validas = False
+            if not datas_validas:
+                print("Informe datas válidas no formato AAAA-MM-DD.")
+                continue
+            if inicio > fim:
+                print("A data inicial deve ser anterior ou igual à data final.")
+                continue
+
+            encontrados = rede.social_posts_entre(inicio, fim)
+            for autor, data, curtidas, texto in encontrados:
+                print(f"{data} | {autor} | {curtidas} curtidas")
+                print(f"   {texto}")
+            print(f"Posts encontrados: {len(encontrados)}")
             continue
 
         if (

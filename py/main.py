@@ -20,7 +20,8 @@ def social_main():
     print(f"Posts carregados:     {len(posts)}")
 
     rede = RedeSocial(usuarios, seguidores, posts)
-    print("Comandos disponíveis: BUSCAR @usuario, COMUNIDADES, SAIR")
+    comandos = "BUSCAR @usuario, COMUNIDADES, TOP_SEGUIDOS k, SAIR"
+    print(f"Comandos disponíveis: {comandos}")
 
     while True:
         try:
@@ -45,13 +46,29 @@ def social_main():
             print(f"Usuários isolados: {isolados}")
             continue
 
+        if comando == "TOP_SEGUIDOS":
+            if len(partes) != 2:
+                print("Use TOP_SEGUIDOS k com um inteiro positivo.")
+                continue
+            try:
+                k = int(partes[1])
+            except ValueError:
+                k = 0
+            if k <= 0:
+                print("Use TOP_SEGUIDOS k com um inteiro positivo.")
+                continue
+
+            for posicao, (usuario, total) in enumerate(rede.social_top_seguidos(k), 1):
+                print(f"{posicao}. {usuario} — {total} seguidores")
+            continue
+
         if (
             comando != "BUSCAR"
             or len(partes) != 2
             or not partes[1].startswith("@")
             or len(partes[1]) == 1
         ):
-            print("Use BUSCAR @usuario, COMUNIDADES ou SAIR.")
+            print(f"Comandos disponíveis: {comandos}")
             continue
 
         perfil = rede.social_buscar_usuario(partes[1])

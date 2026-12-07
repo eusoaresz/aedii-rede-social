@@ -6,7 +6,7 @@
 
 ### Terminal com os dados do projeto até aqui
 
-#### 06/12/2026
+#### 07/12/2026
 
 Execução a partir da raiz do repositório com `python py/main.py`. O programa carregou 2.000 usuários, 15.000 conexões e 20.000 posts.
 
@@ -27,11 +27,22 @@ Execução a partir da raiz do repositório com `python py/main.py`. O programa 
 
 O primeiro caso verifica a travessia no sentido inverso da conexão entre 3 e 2. No interpretador, os dois testes voltaram ao prompt sem lançar `AssertionError`.
 
-## `TOP_SEGUIDOS`
+## `TOP_SEGUIDOS` e `TOP_CURTIDOS`
 
-`TOP_SEGUIDOS` está concluído e `TOP_CURTIDOS` está pendente. A classe `MonteSocial`, em `py/heap.py`, usa uma heap de máximo para extrair primeiro quem tem mais seguidores. Em caso de empate, o menor ID vem primeiro.
+Os dois comandos estão implementados. A classe `MonteSocial`, em `py/heap.py`, usa uma heap de máximo para extrair primeiro os perfis com mais seguidores ou os posts com mais curtidas. Em caso de empate, o menor ID vem primeiro.
 
-A construção da heap leva `O(n)` e cada extração leva `O(log n)`. O custo total é `O(n + m log n)`, com `n` usuários e `m = min(k, n)`.
+A construção da heap leva `O(n)` e cada extração leva `O(log n)`. O custo total é `O(n + m log n)`, em que `n` é o total de usuários ou posts, conforme o comando, e `m = min(k, n)`.
 
 - `TOP_SEGUIDOS 3` retornou `@nicolas_mendes` (110), `@renata_pinto` (109) e `@mariana_costa` (109), nessa ordem.
 - Com `k = 2500`, a consulta retornou os 2.000 usuários. No terminal, `TOP_SEGUIDOS 0` e `TOP_SEGUIDOS x` exibiram a mensagem de uso.
+- `TOP_CURTIDOS 3` exibiu autor, data, curtidas e texto de três posts. Os autores e totais, em ordem, foram `@zeca_pinto` (2.988), `@ursula_martins` (1.274) e `@renata_souza2` (789).
+- `TOP_CURTIDOS 0` exibiu a mensagem de uso. Na mesma sessão, `TOP_SEGUIDOS 3` retornou os resultados esperados.
+
+## `SUGERIR`
+
+O comando busca o usuário pela tabela hash e percorre dois passos no grafo dirigido. Cada perfil intermediário soma um ponto aos candidatos que segue. O próprio usuário e os perfis que ele já segue ficam de fora. A heap de máximo devolve até `k` candidatos por pontuação, com desempate pelo menor ID.
+
+Após localizar o usuário, a consulta leva `O(V + A + m log C)` na base fornecida. Os vetores são inicializados por ID para `V` usuários, `A` é o total de conexões examinadas, `C` é o número de candidatos e `m = min(k, C)`. A extração só ocorre quando há candidatos.
+
+- No teste com quatro perfis, Ana recebeu a `@dani` com 2 conexões em comum, mesmo com `k = 10`. Depois que Ana passou a seguir Dani, a lista ficou vazia.
+- No terminal, `SUGERIR @henrique_nascimento 5` retornou cinco perfis, todos com 2 conexões em comum. `@mariana_gomes` não recebeu sugestões, `@inexistente` foi informado como usuário não encontrado e `k = 0` exibiu a mensagem de uso.

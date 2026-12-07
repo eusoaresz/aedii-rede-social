@@ -86,3 +86,21 @@ class RedeSocial:
                 (self._usuarios_por_id[id_autor], data, curtidas, texto)
             )
         return resultado
+
+    def social_sugerir(self, usuario, k):
+        """[SOCIAL-26] Retorna ate k sugestões, ou None se o usuário não existir"""
+        registro = self._usuarios.social_buscar(usuario)
+        if registro is None:
+            return None
+
+        id_usuario = registro[0]
+        candidatos = self._grafo.social_candidatos(id_usuario)
+        heap = MonteSocial(
+            (pontuacao, -id_candidato)
+            for id_candidato, pontuacao in candidatos
+        )
+        resultado = []
+        for _ in range(min(k, len(candidatos))):
+            pontuacao, id_negativo = heap.social_extrair_maximo()
+            resultado.append((self._usuarios_por_id[-id_negativo], pontuacao))
+        return resultado

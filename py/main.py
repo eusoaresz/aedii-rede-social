@@ -18,9 +18,10 @@ def social_main():
     print(f"Usuários carregados:  {len(usuarios)}")
     print(f"Conexões carregadas:  {len(seguidores)}")
     print(f"Posts carregados:     {len(posts)}")
+    print(f"Usuários:             {len(usuarios)}")
 
     rede = RedeSocial(usuarios, seguidores, posts)
-    comandos = "BUSCAR @usuario, COMUNIDADES, TOP_SEGUIDOS k, TOP_CURTIDOS k, SAIR"
+    comandos = "BUSCAR @usuario, COMUNIDADES, TOP_SEGUIDOS k, TOP_CURTIDOS k, SEGUIR @usuario k, SAIR"
     print(f"Comandos disponíveis: {comandos}")
 
     while True:
@@ -73,6 +74,32 @@ def social_main():
                 ):
                     print(f"{posicao}. {autor} | {data} | {curtidas} curtidas")
                     print(f"   {texto}")
+            continue
+
+        if comando == "SUGERIR":
+            mensagem_uso = "Use SUGERIR @usuario k com um inteiro positivo."
+            if len(partes) != 3 or not partes[1].startswith("@") or partes[1] == "@":
+                print(mensagem_uso)
+                continue
+
+            try:
+                k = int(partes[2])
+            except ValueError:
+                print(mensagem_uso)
+                continue
+
+            if k <= 0:
+                print(mensagem_uso)
+                continue
+
+            sugestoes = rede.social_sugerir(partes[1], k)
+            if sugestoes is None:
+                print(f"Usuário {partes[1]} não encontrado.")
+            elif not sugestoes:
+                print("Nenhuma sugestão encontrada.")
+            else:
+                for posicao, (usuario, pontuacao) in enumerate(sugestoes, 1):
+                    print(f"{posicao}. {usuario} — {pontuacao} em comum")
             continue
 
         if (

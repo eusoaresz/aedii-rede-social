@@ -53,3 +53,25 @@ class GrafoSocial:
 
         isolados = frequencias[1] if self._ids_usuarios else 0
         return tamanhos, isolados
+
+    def social_candidatos(self, id_usuario):
+        """[SOCIAL-26] Retorna pares de ID candidato e total de conexões que tem em comum."""
+        seguidos_diretos = self._seguidos[id_usuario]
+        excluidos = [False] * len(self._seguidos)
+        pontuacoes = [0] * len(self._seguidos)
+        candidatos = []
+
+        excluidos[id_usuario] = True
+        for seguido in seguidos_diretos:
+            excluidos[seguido] = True
+
+        # Cada perfil intermediário dá um ponto a quem ele segue.
+        for intermediario in seguidos_diretos:
+            for candidato in self._seguidos[intermediario]:
+                if excluidos[candidato]:
+                    continue
+                if pontuacoes[candidato] == 0:
+                    candidatos.append(candidato)
+                pontuacoes[candidato] += 1
+
+        return [(candidato, pontuacoes[candidato]) for candidato in candidatos]

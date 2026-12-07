@@ -18,6 +18,7 @@ class RedeSocial:
         self._total_seguidos = [0] * (maior_id + 1)
         self._total_seguidores = [0] * (maior_id + 1)
         self._total_posts = [0] * (maior_id + 1)
+        self._posts = []
 
         for id_usuario, usuario, nome, data_cadastro in usuarios:
             id_usuario = int(id_usuario)
@@ -34,8 +35,10 @@ class RedeSocial:
             self._total_seguidores[id_seguido] += 1
             self._grafo.social_adicionar_conexao(id_seguidor, id_seguido)
 
-        for _, autor, _, _, _ in posts:
-            self._total_posts[int(autor)] += 1
+        for id_post, autor, data, curtidas, texto in posts:
+            id_autor = int(autor)
+            self._total_posts[id_autor] += 1
+            self._posts.append((int(id_post), id_autor, data, int(curtidas), texto))
 
     def social_buscar_usuario(self, usuario):
         """[SOCIAL-26] Retorna nome, cadastro e totais do perfil, ou None."""
@@ -66,4 +69,20 @@ class RedeSocial:
         for _ in range(min(k, len(self._ids_usuarios))):
             total, id_negativo = heap.social_extrair_maximo()
             resultado.append((self._usuarios_por_id[-id_negativo], total))
+        return resultado
+
+    def social_top_curtidos(self, k):
+        """[SOCIAL-26] Retorna até k os posts com autor, data curtidas e texto"""
+        heap = MonteSocial(
+            (curtidas, -id_post, indice)
+            for indice, (id_post, _, _, curtidas, _) in enumerate(self._posts)
+        )
+
+        resultado = []
+        for _ in range(min(k, len(self._posts))):
+            _, _, indice = heap.social_extrair_maximo()
+            _, id_autor, data, curtidas, texto = self._posts[indice]
+            resultado.append(
+                (self._usuarios_por_id[id_autor], data, curtidas, texto)
+            )
         return resultado

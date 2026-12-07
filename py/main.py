@@ -20,7 +20,7 @@ def social_main():
     print(f"Posts carregados:     {len(posts)}")
 
     rede = RedeSocial(usuarios, seguidores, posts)
-    comandos = "BUSCAR @usuario, COMUNIDADES, TOP_SEGUIDOS k, SAIR"
+    comandos = "BUSCAR @usuario, COMUNIDADES, TOP_SEGUIDOS k, TOP_CURTIDOS k, SAIR"
     print(f"Comandos disponíveis: {comandos}")
 
     while True:
@@ -46,20 +46,33 @@ def social_main():
             print(f"Usuários isolados: {isolados}")
             continue
 
-        if comando == "TOP_SEGUIDOS":
+        if comando in ("TOP_SEGUIDOS", "TOP_CURTIDOS"):
+            mensagem_uso = f"Use {comando} k com um inteiro positivo."
             if len(partes) != 2:
-                print("Use TOP_SEGUIDOS k com um inteiro positivo.")
+                print(mensagem_uso)
                 continue
+
             try:
                 k = int(partes[1])
             except ValueError:
-                k = 0
-            if k <= 0:
-                print("Use TOP_SEGUIDOS k com um inteiro positivo.")
+                print(mensagem_uso)
                 continue
 
-            for posicao, (usuario, total) in enumerate(rede.social_top_seguidos(k), 1):
-                print(f"{posicao}. {usuario} — {total} seguidores")
+            if k <= 0:
+                print(mensagem_uso)
+                continue
+
+            if comando == "TOP_SEGUIDOS":
+                for posicao, (usuario, total) in enumerate(
+                    rede.social_top_seguidos(k), 1
+                ):
+                    print(f"{posicao}. {usuario} — {total} seguidores")
+            else:
+                for posicao, (autor, data, curtidas, texto) in enumerate(
+                    rede.social_top_curtidos(k), 1
+                ):
+                    print(f"{posicao}. {autor} | {data} | {curtidas} curtidas")
+                    print(f"   {texto}")
             continue
 
         if (

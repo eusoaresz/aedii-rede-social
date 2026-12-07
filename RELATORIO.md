@@ -26,3 +26,12 @@ Execução a partir da raiz do repositório com `python py/main.py`. O programa 
 | Grafo com a lista de IDs vazia | `([], 0)` | O `assert` passou. A consulta retornou uma lista vazia de tamanhos e zero isolados. |
 
 O primeiro caso verifica a travessia no sentido inverso da conexão entre 3 e 2. No interpretador, os dois testes voltaram ao prompt sem lançar `AssertionError`.
+
+## `TOP_SEGUIDOS`
+
+`TOP_SEGUIDOS` está concluído e `TOP_CURTIDOS` está pendente. A classe `MonteSocial`, em `py/heap.py`, usa uma heap de máximo para extrair primeiro quem tem mais seguidores. Em caso de empate, o menor ID vem primeiro.
+
+A construção da heap leva `O(n)` e cada extração leva `O(log n)`. O custo total é `O(n + m log n)`, com `n` usuários e `m = min(k, n)`.
+
+- `TOP_SEGUIDOS 3` retornou `@nicolas_mendes` (110), `@renata_pinto` (109) e `@mariana_costa` (109), nessa ordem.
+- Com `k = 2500`, a consulta retornou os 2.000 usuários. No terminal, `TOP_SEGUIDOS 0` e `TOP_SEGUIDOS x` exibiram a mensagem de uso.

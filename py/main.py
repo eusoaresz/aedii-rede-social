@@ -1,9 +1,5 @@
-"""
-Atividade Final - AED II - Rede Social
-Ponto de partida em Python. Leia o README.md na raiz do repositório.
+# padrão aedlib 2.6
 
-Carrega os dados e recebe os comandos do terminal.
-"""
 from datetime import date
 
 import aedlib  # biblioteca base do projeto (obrigatória - não remova)
@@ -14,10 +10,6 @@ from ordenacao import OrdenadorSocial
 def social_main():
     """[SOCIAL-26] Carrega a rede e executa os comandos até SAIR ou fim de uma entrada."""
     usuarios, seguidores, posts = aedlib.social_carregar_dados()
-    # usuarios:   [id, usuario, nome, data_cadastro]
-    # seguidores: [seguidor, seguido]
-    # posts:      [id, autor, data, curtidas, texto]
-
     print(f"Usuários carregados:  {len(usuarios)}")
     print(f"Conexões carregadas:  {len(seguidores)}")
     print(f"Posts carregados:     {len(posts)}")
